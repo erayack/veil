@@ -1,0 +1,307 @@
+{
+  "title": "Veil + MLX \u00b7 short pilot",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "MLX output including prefill",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nllm,371.20000,367.90000\nllm-cpu-paced,369.00000,366.30000\nllm-cpu-saturated,371.70000,370.30000\nllm-ane-paced,377.50000,367.40000\nllm-ane-saturated,366.80000,365.30000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "MLX median time to first token",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nllm,27.11500,27.10800\nllm-cpu-paced,26.79800,27.49800\nllm-cpu-saturated,27.66900,27.67000\nllm-ane-paced,26.48400,27.16600\nllm-ane-saturated,27.47300,27.49900"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Veil scans",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\ncpu-paced,10.00000,10.00000\ncpu-saturated,1290.40000,1297.40000\nane-paced,10.00000,10.00000\nane-saturated,1664.50000,1711.80000\nllm-cpu-paced,10.00000,10.00000\nllm-cpu-saturated,1232.10000,1243.80000\nllm-ane-paced,10.00000,10.00000\nllm-ane-saturated,1617.80000,1648.60000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: docs/s",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Veil p99",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\ncpu-paced,9285.00000,8670.00000\ncpu-saturated,890.00000,856.00000\nane-paced,5286.00000,4067.00000\nane-saturated,868.00000,645.00000\nllm-cpu-paced,1742.00000,2565.00000\nllm-cpu-saturated,1068.00000,950.00000\nllm-ane-paced,1174.00000,1649.00000\nllm-ane-saturated,967.00000,710.00000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "\u00b5s",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "CPU + GPU + ANE + DRAM",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nidle,1.70281,2.56543\nllm,21.48333,20.57578\ncpu-paced,0.45849,1.63258\ncpu-saturated,6.26374,5.96143\nane-paced,1.54226,3.57752\nane-saturated,8.27813,6.07327\nllm-cpu-paced,21.00625,24.36544\nllm-cpu-saturated,24.54367,25.62075\nllm-ane-paced,19.90661,20.90577\nllm-ane-saturated,27.35243,24.88111"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "ANE commands",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nidle,0.00000,0.00000\nllm,0.00000,0.00000\ncpu-paced,0.00000,0.00000\ncpu-saturated,0.00000,0.00000\nane-paced,30.07011,30.09667\nane-saturated,1680.36247,1719.33328\nllm-cpu-paced,0.00000,0.00000\nllm-cpu-saturated,0.00000,0.00000\nllm-ane-paced,29.76275,29.80397\nllm-ane-saturated,1632.73220,1652.00837"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "ANE power",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nidle,0.00000,0.00000\nllm,0.00000,0.00000\ncpu-paced,0.00000,0.00000\ncpu-saturated,0.00000,0.00000\nane-paced,0.01039,0.01338\nane-saturated,1.61495,1.65778\nllm-cpu-paced,0.00000,0.00000\nllm-cpu-saturated,0.00000,0.00000\nllm-ane-paced,0.01786,0.01888\nllm-ane-saturated,1.57707,1.60680"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "MLX change from paired baseline",
+      "type": "barchart",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "ane-archive"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "ane-archive"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Arm,Round 1,Round 2\nllm-cpu-paced,-0.59267,-0.43490\nllm-cpu-saturated,0.13470,0.65235\nllm-ane-paced,1.69720,-0.13591\nllm-ane-saturated,-1.18534,-0.70671"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "refresh": "",
+  "timepicker": {
+    "hidden": true
+  },
+  "editable": true
+}

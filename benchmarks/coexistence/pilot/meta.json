@@ -1,0 +1,14 @@
+{
+  "pilot": true,
+  "seconds": 10,
+  "rounds": 2,
+  "rest": 2,
+  "power": "battery",
+  "chip": "Apple M4 Pro",
+  "ram": 25769803776,
+  "os": "15.7",
+  "python": "3.12.11",
+  "llm": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+  "revision": "a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3",
+  "exporter": "238adbaad3158ba5a8afe61cb99878b7441ce0e1"
+}
