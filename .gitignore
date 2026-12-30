@@ -1,0 +1,8 @@
+.venv/
+.build/
+.auto/
+__pycache__/
+.DS_Store
+*.mlpackage/
+*.mlmodelc/
+*.pt
