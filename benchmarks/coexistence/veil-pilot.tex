@@ -3,7 +3,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,booktabs,tikz,fancyhdr,array}
-\usepackage[left=22mm,right=22mm,top=22mm,bottom=31mm,nohead,footskip=50pt]{geometry}
+\usepackage[left=22mm,right=22mm,top=22mm,bottom=25mm,nohead,footskip=33pt]{geometry}
 \usepackage{hyperref}
 % Technical Sheet: fixed light palette for print.
 \definecolor{ink}{HTML}{17171C}
@@ -31,14 +31,6 @@
   \begin{minipage}[b]{\headwidth}
     \sffamily\footnotesize\color{muted}
     {\color{line}\hrule height .45pt}\vspace{7pt}
-    \noindent
-    \href{https://github.com/erayack/veil}{Veil source}\hfill
-    \href{https://huggingface.co/erayack/veil}{Veil weights}\hfill
-    \href{https://github.com/erayack/ane-exporter}{ANE Exporter}\hfill
-    \href{https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit}{Qwen checkpoint}\hfill
-    \studyfile{PROTOCOL.md}{Study protocol}\hfill
-    \studyfile{pilot/trials.csv}{Trial data (CSV)}\par
-    \vspace{5pt}
     \noindent
     \href{https://huggingface.co/erayack}{\texttt{erayack}}\dotsep
     Core ML and MLX on Apple silicon\hfill
@@ -180,5 +172,15 @@ All 160 samples showed nominal thermal pressure. Peak system memory use was
 
 \textbf{Next test.} Repeat the ten conditions for 30 minutes each across three rounds
 on AC power. Larger models and longer documents require separate measurements.
+
+\heading{Resources}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\href{https://github.com/erayack/veil}{Veil source} &
+\href{https://huggingface.co/erayack/veil}{Veil weights} &
+\studyfile{PROTOCOL.md}{Study protocol} \\
+\href{https://github.com/erayack/ane-exporter}{ANE Exporter} &
+\href{https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit}{Qwen checkpoint} &
+\studyfile{pilot/trials.csv}{Trial data (CSV)}
+\end{tabular*}
 
 \end{document}
