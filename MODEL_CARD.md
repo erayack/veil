@@ -2,6 +2,10 @@
 
 [Pretrained weights](https://huggingface.co/erayack/veil) · [Run the example](README.md#run-locally) · [Training data](#training-data-and-attribution) · [Evaluation](#evaluation) · [Performance](#performance)
 
+## License
+
+Veil’s source code and pretrained weights (`Veil.mlpackage` and `veil.pt`) are licensed under the [Apache License, Version 2.0](LICENSE). The [training and evaluation datasets](#training-data-and-attribution) retain their own licenses.
+
 ## Intended use
 
 Veil locates likely credential values in UTF-8 text for local review. It can help a developer highlight suspicious spans in a configuration snippet, a log, or a message. It does not identify the provider, verify that a credential works, or decide whether a document can be shared.

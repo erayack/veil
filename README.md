@@ -1,6 +1,6 @@
 # Veil
 
-[Model weights](https://huggingface.co/erayack/veil) · [Model card](MODEL_CARD.md) · [Evaluation](#evaluation)
+[Model weights](https://huggingface.co/erayack/veil) · [Model card](MODEL_CARD.md) · [Evaluation](#evaluation) · [Apache 2.0](LICENSE)
 
 **On-device secret detection for Apple silicon.** Veil finds likely passwords, API keys, and tokens in text and returns their UTF-8 byte ranges. Inference runs locally through Core ML. It doesn’t send text to a service or modify the input.
 
@@ -77,3 +77,7 @@ See the [model card](MODEL_CARD.md) for training details, dataset attribution, b
 | [`tests/`](tests/) | Regression tests for detection, training and evaluation |
 
 Generated models, datasets and reports stay in `.build/` and out of Git.
+
+## License
+
+Veil’s source code and pretrained weights (`Veil.mlpackage` and `veil.pt`) are licensed under the [Apache License, Version 2.0](LICENSE). The [training and evaluation datasets](MODEL_CARD.md#training-data-and-attribution) retain their own licenses.
