@@ -1,0 +1,174 @@
+% Standalone source for the fixed pilot snapshot in pilot/trials.csv.
+% From this directory: pdflatex -halt-on-error veil-pilot.tex (twice).
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tikz,fancyhdr}
+\usepackage[left=22mm,right=22mm,top=24mm,bottom=23mm,headheight=22pt,headsep=19pt,footskip=30pt]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152E42}
+\definecolor{muted}{HTML}{455F73}
+\definecolor{teal}{HTML}{00776C}
+\definecolor{blue}{HTML}{4059AE}
+\definecolor{line}{HTML}{C7D5DF}
+\definecolor{wash}{HTML}{EDF6F5}
+\hypersetup{pdftitle={Veil alongside a local LLM: an M4 Pro pilot},
+  pdfauthor={erayack},pdfsubject={Core ML and MLX concurrent inference},
+  colorlinks=true,urlcolor=teal,linkcolor=teal,pdfdisplaydoctitle=true}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{ink}VEIL\quad\textcolor{teal}{/}\quad ANE EXPORTER}
+\fancyhead[R]{\sffamily\small\color{muted}TECHNICAL NOTE\quad\textcolor{teal}{PILOT STUDY}}
+\fancyfoot[L]{\sffamily\small\color{muted}Apple M4 Pro\quad / \quad macOS 15.7\quad / \quad Battery power}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage\enspace / \enspace 2}
+\renewcommand{\headrule}{\hbox{\color{line}\rule{\headwidth}{.6pt}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\linespread{1.04}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\heading}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nopagebreak}
+\newcommand{\note}[1]{{\small\color{muted}#1\par}}
+\newcommand{\lead}[1]{{\sffamily\bfseries\fontsize{24}{27}\selectfont\color{ink}#1\par}}
+\newcommand{\labeltext}[1]{{\sffamily\bfseries\small\color{teal}#1}}
+\newcommand{\pair}[4]{%
+  \node[anchor=east] at (-2.1,#1) {#2};
+  \draw[line width=1.4pt,line] (#3,#1) -- (#4,#1);
+  \fill[teal] (#3,#1) circle[radius=3pt];
+  \node[fill=blue,inner sep=2.5pt] at (#4,#1) {};
+  \node[anchor=west,text=teal] at (2.22,#1) {$#3\%$};
+  \node[anchor=west,text=blue] at (3.01,#1) {$#4\%$};}
+\newcommand{\bars}[4]{%
+  \node[anchor=east] at (0,#1) {#2};
+  \fill[#3] (0,#1-.16) rectangle (#4,#1+.16);
+  \node[anchor=west] at (#4,#1) {#4};}
+\begin{document}
+\color{ink}
+\raggedright
+\lead{Can Veil scan for secrets while\\a local LLM uses the GPU?}
+\href{https://huggingface.co/erayack}{\sffamily erayack}\quad
+\textcolor{muted}{\sffamily Core ML and MLX on Apple silicon}
+
+\vspace{3pt}
+\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\textbf{Across two rounds, enabling the Neural Engine increased Veil's scan rate by
+32\% over CPU alone.} During unthrottled scanning, the LLM generated 0.7--1.2\% fewer
+tokens per second than it did alone. At ten scans per second, the difference changed
+sign between rounds.}}\par
+\endgroup
+
+\heading{What happened to generation speed?}
+We ran Qwen2.5-0.5B-Instruct (4-bit) on the GPU with MLX. A separate process ran
+Veil on the CPU alone or allowed Core ML to use both the CPU and the Apple Neural
+Engine (ANE). Neither scanner configuration used the GPU. Both workloads still
+shared memory bandwidth and the chip's power budget.
+
+\labeltext{FIGURE 1}\quad{\sffamily\small Change in output tokens/s relative to MLX alone}
+\par
+\begin{tikzpicture}[x=1.96cm,y=.68cm,font=\sffamily\small]
+  \foreach \x in {-2,-1,0,1,2}{
+    \draw[line] (\x,.58) -- (\x,4.45);
+    \node[text=muted] at (\x,.15) {$\x\%$};}
+  \draw[muted,thick] (0,.58) -- (0,4.45);
+  \node[anchor=west,text=teal,font=\sffamily\bfseries\footnotesize] at (2.22,4.9) {R1};
+  \node[anchor=west,text=blue,font=\sffamily\bfseries\footnotesize] at (3.01,4.9) {R2};
+  \pair{4}{CPU, 10/s}{-0.59}{-0.43}
+  \pair{3}{CPU + ANE, 10/s}{+1.70}{-0.14}
+  \pair{2}{CPU, unlimited}{+0.13}{+0.65}
+  \pair{1}{CPU + ANE, unlimited}{-1.19}{-0.71}
+\end{tikzpicture}\par
+\note{Circles show round 1; squares show round 2. Each line joins two observations, not a confidence interval. Zero marks the same round's MLX-only baseline.}
+
+\heading{Two baselines, two different questions}
+At a fixed rate of ten scans per second, both policies completed the requested work.
+The unthrottled trials instead asked how many scans one synchronous worker could
+complete alongside MLX. The faster policy did more work in the same time.
+
+{\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Veil policy & Scans/s & R1 tokens/s & R2 tokens/s & TTFT (ms) \\
+\midrule
+MLX alone & --- & 371.2 & 367.9 & 27.11 \\
+CPU, paced & 10 & 369.0 & 366.3 & 27.15 \\
+CPU + ANE, paced & 10 & 377.5 & 367.4 & 26.83 \\
+CPU, unthrottled & 1,238 & 371.7 & 370.3 & 27.67 \\
+CPU + ANE, unthrottled & 1,633 & 366.8 & 365.3 & 27.49 \\
+\bottomrule
+\end{tabular*}\par}
+\note{Scan rate and time to first token (TTFT) are medians of the two trial statistics.
+Token rates include prefill. TTFT excludes tokenization.}
+
+\heading{What the pilot can tell us}
+With MLX running, a paced CPU + ANE scan took 1.003 ms at the median, versus
+0.600 ms in a tight loop. The faster figure would understate latency for a tool
+that checks text intermittently.
+
+\textbf{The MLX-only baselines themselves differed by 0.9\%.} Two ten-second trials
+per condition cannot establish that the scanner has no effect on generation speed.
+\newpage
+\lead{Scanning performance and power}
+\heading{Throughput improved in both rounds}
+Each scan included UTF-8 encoding, one Core ML prediction and span decoding for
+the same 497-byte synthetic document. With MLX active, the CPU + ANE policy
+increased unthrottled throughput by 31.3\% in round 1 and 32.5\% in round 2.
+
+\labeltext{FIGURE 2}\quad{\sffamily\small Unthrottled scans per second during MLX generation}
+\par
+\begin{tikzpicture}[x=.0065cm,y=.55cm,font=\sffamily\small]
+  \bars{4}{R1 \quad CPU}{blue}{1232.1}
+  \bars{3}{R1 \quad CPU + ANE}{teal}{1617.8}
+  \bars{1.8}{R2 \quad CPU}{blue}{1243.8}
+  \bars{.8}{R2 \quad CPU + ANE}{teal}{1648.6}
+  \draw[muted] (0,.45) -- (0,4.35);
+\end{tikzpicture}
+
+{\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Concurrent scanner & p50 (ms) & p95 (ms) & p99 (ms) & Power (W)\\
+\midrule
+CPU, paced & 1.172 & 1.336 & 2.154 & 22.69 \\
+CPU + ANE, paced & 1.003 & 1.097 & 1.412 & 20.41 \\
+CPU, unthrottled & 0.794 & 0.880 & 1.009 & 25.08 \\
+CPU + ANE, unthrottled & 0.600 & 0.681 & 0.839 & 26.12 \\
+\bottomrule
+\end{tabular*}\par}
+\note{Medians across two trials. Power sums the system-wide CPU, GPU, ANE and DRAM estimates.
+MLX alone averaged 21.03 W across the two trials. These are not wall-power readings.}
+
+\heading{Why the energy question remains open}
+ANE Exporter measured about 1,642 driver commands/s and 1.59 W on the ANE during
+unthrottled concurrent scanning. At ten scans/s it counted about 30 commands/s.
+Commands are not inferences. No ANE commands appeared in the CPU-only or MLX-only
+controls.
+
+For paced CPU + ANE scanning, subtracting the same round's MLX-only power and
+dividing by the scan rate gave $-158$ and $+33$ mJ per document. The sign reversal
+makes an energy-saving claim unreliable. The unthrottled trials also processed
+different numbers of documents, so comparing watts alone would be misleading.
+
+\heading{Measurement protocol}
+\textbf{Design.} On a 24 GiB M4 Pro, we ran ten conditions twice on battery:
+idle, MLX alone, and two scanner policies at two rates with and without MLX.
+We reversed trial order in round 2. Each trial lasted ten seconds after warmup.
+MLX used a fixed 128-token input and 128 greedy output steps with a fresh cache.
+
+\textbf{Sampling.} One-second IOReport windows covered at least 80.4\% of each trial.
+All 160 samples showed nominal thermal pressure. Peak system memory use was
+20.1 GiB. Short trials cannot establish thermal stability or predict battery life.
+
+\textbf{Next test.} Repeat the ten conditions for 30 minutes each across three rounds
+on AC power. Larger models and longer documents require separate measurements.
+
+\vfill
+\note{\labeltext{RESOURCES}\quad
+\href{https://github.com/erayack/veil}{Veil source}\quad / \quad
+\href{https://huggingface.co/erayack/veil}{Model weights}\quad / \quad
+\href{https://github.com/erayack/ane-exporter}{ANE Exporter}\quad / \quad
+\href{https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit}{Qwen checkpoint}\\
+Companion files: \texttt{benchmarks/coexistence/PROTOCOL.md} and \texttt{pilot/trials.csv}.}
+\end{document}

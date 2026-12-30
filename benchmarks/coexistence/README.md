@@ -4,7 +4,7 @@
 
 These are two 10-second observations per condition on battery. They do not establish zero interference, an energy saving, or thermal stability. The GPU is excluded from Veil’s Core ML compute policy, but the two workloads still share resources such as power and memory bandwidth.
 
-[Protocol and reproduction](PROTOCOL.md) · [Trial data](pilot/) · [Summary CSV](pilot/trials.csv) · [Grafana dashboard](pilot/grafana.json)
+[PDF report](veil-pilot.pdf) · [LaTeX source](veil-pilot.tex) · [Protocol and reproduction](PROTOCOL.md) · [Trial data](pilot/) · [Summary CSV](pilot/trials.csv) · [Grafana dashboard](pilot/grafana.json)
 
 ## What happened to the LLM?
 
