@@ -1,8 +1,8 @@
 ---
 title: Veil ANE Lab
 emoji: 🔬
-colorFrom: green
-colorTo: blue
+colorFrom: purple
+colorTo: gray
 sdk: static
 app_file: index.html
 pinned: false

@@ -4,60 +4,205 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Veil ANE Lab · Concurrent inference</title>
 <style>
-*{box-sizing:border-box}
-:root{--ink:#142e40;--muted:#4d6472;--edge:#d5dfe3;--teal:#02766c;--blue:#4258ab;--soft:#eef3f4}
-body{margin:0;color:var(--ink);background:#fafbf9;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1100px;margin:auto;padding:28px clamp(16px,4vw,52px)}
-header,.line,footer,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-header{border-bottom:1px solid var(--edge);padding-bottom:18px}
-.brand{font-weight:750;letter-spacing:-.3px;font-size:19px;display:flex;gap:10px;align-items:center}
-svg{color:var(--teal)}
-h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:32px 0 12px}
-h2{font-size:20px;letter-spacing:-.02em;margin:0}
-p{margin:7px 0;color:var(--muted)}
-.small,footer,.legend{font-size:13px;color:var(--muted)}
-.eyebrow,label{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-select,button{font:inherit;color:var(--ink);border:1px solid #acbec6;border-radius:7px;background:white;padding:9px 12px;cursor:pointer}
-select{font-size:15px;width:100%;margin-top:5px}
-button{font-size:14px}
-button:hover,select:hover{border-color:var(--teal)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.controls{margin:24px 0 20px;align-items:end}
-.controls>div{flex:1 1 145px}
-.controls>div:nth-child(2){flex-grow:1.5}
+    :root {
+      color-scheme: light;
+      --ds-bg: #fcfcfd; --ds-surface: #f7f7fa; --ds-hover: #f1f1f5;
+      --ds-heading: #17171c; --ds-text: #33333b; --ds-muted: #4b4b55; --ds-dim: #6f6f7b;
+      --ds-border: #e4e4ea; --ds-border-strong: #cfcfd8;
+      --ds-accent: #5b3fd6; --ds-accent-wash: #f0edfc; --ds-crosshair: #b4b4c0;
+      --ds-action-bg: #1b1c1f; --ds-action-text: #fff;
+      --ds-selection-bg: #ddd5ff; --ds-selection-text: #17171c;
+      --ds-success: #2f8a2a; --ds-warning: #a28622; --ds-error: #eb4d4f; --ds-info: #2ca4eb;
+      --ds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ds-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --ds-text-h1: clamp(2.5rem, 6vw, 3.75rem); --ds-text-h2: 1.875rem; --ds-text-h3: 1.25rem;
+      --ds-text-base: 1rem; --ds-text-prose: 1.0625rem; --ds-text-sm: .875rem; --ds-text-xs: .75rem;
+      --ds-weight-normal: 400; --ds-weight-medium: 500;
+      --ds-leading-heading: 1.05; --ds-leading-body: 1.625; --ds-leading-prose: 1.75;
+      --ds-tracking-heading: -.04em; --ds-tracking-section: -.03em; --ds-leading-section: 1.1;
+      --ds-space-1: .25rem; --ds-space-2: .5rem; --ds-space-3: .75rem; --ds-space-4: 1rem;
+      --ds-space-5: 1.5rem; --ds-space-6: 2rem; --ds-space-7: 2.5rem; --ds-space-8: 3rem;
+      --ds-space-9: 4rem; --ds-space-10: 5rem;
+      --ds-gutter: 1rem; --ds-sheet-width: 72rem; --ds-copy-width: 36rem; --ds-prose-width: 48rem;
+      --ds-section-space: var(--ds-space-9); --ds-radius: 0; --ds-rule-width: 1px;
+      --ds-dot-spacing: 14px; --ds-dot-radius: 1.2px;
+      --ds-motion-fast: 150ms; --ds-motion-enter: 200ms; --ds-ease: ease-out;
+      --app-target: 2.75rem; --app-panel-padding: clamp(var(--ds-space-4), 3vw, var(--ds-space-6));
+      --app-button-hover: var(--ds-muted); --app-button-pressed: var(--ds-text);
+      --app-control-border: var(--ds-dim);
+    }
+    @media screen {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ds-bg: #0e0e12; --ds-surface: #121217; --ds-hover: #15151b;
+      --ds-heading: #f1f0f5; --ds-text: #e2e1e8; --ds-muted: #b0afbb; --ds-dim: #8a8a96;
+      --ds-border: #25252e; --ds-border-strong: #3a3a46;
+      --ds-accent: #a48bff; --ds-accent-wash: #191526; --ds-crosshair: #55556a;
+      --ds-action-bg: #fff; --ds-action-text: #1b1c1f;
+      --ds-selection-bg: #43328f; --ds-selection-text: #fff;
+      --ds-success: #5fe37a; --ds-warning: #ffd53c; --ds-error: #ff6163; --ds-info: #40b8ff;
+    }
+    }
+    @media screen and (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --ds-bg: #0e0e12; --ds-surface: #121217; --ds-hover: #15151b;
+        --ds-heading: #f1f0f5; --ds-text: #e2e1e8; --ds-muted: #b0afbb; --ds-dim: #8a8a96;
+        --ds-border: #25252e; --ds-border-strong: #3a3a46;
+        --ds-accent: #a48bff; --ds-accent-wash: #191526; --ds-crosshair: #55556a;
+        --ds-action-bg: #fff; --ds-action-text: #1b1c1f;
+        --ds-selection-bg: #43328f; --ds-selection-text: #fff;
+        --ds-success: #5fe37a; --ds-warning: #ffd53c; --ds-error: #ff6163; --ds-info: #40b8ff;
+      }
+    }
+:root {
+  --rule: var(--ds-rule-width) solid var(--ds-border);
+  --series-cpu: var(--ds-muted);
+  --series-ane: var(--ds-accent);
+  --readout: var(--ds-text-sm)/1.5 var(--ds-font-mono);
+  --caption: var(--ds-text-xs)/1.5 var(--ds-font-mono);
+}
+*,*::before,*::after {box-sizing:border-box}
 [hidden]{display:none!important}
-#insight{padding:17px 20px;border-left:4px solid var(--teal);background:#e7f3ee;font-size:17px;line-height:1.5}
-.panel{margin:24px 0;padding:22px;border:1px solid var(--edge);border-radius:12px;background:white}
-.legend{display:flex;gap:16px}
-.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--blue)}
-.legend span+span:before{background:var(--teal)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 34px;margin:22px 0}
-.metric b{font-size:14px}
-.bar{display:grid;grid-template-columns:1fr 80px;align-items:center;margin-top:4px;font-size:14px;text-align:right;font-weight:600}
-.track{background:var(--soft);height:12px;border-radius:2px}
-.track i{display:block;background:var(--blue);height:100%;border-radius:2px}
-.bar+.bar i{background:var(--teal)}
-table{font-size:14px;border-collapse:collapse;width:100%;margin:10px 0}
-td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--edge)}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-th{color:var(--muted);font-weight:500}
-td:nth-child(2){color:var(--blue)}
-td:nth-child(3){color:var(--teal)}
-a{color:var(--teal);font-weight:600;text-underline-offset:3px}
-footer{border-top:1px solid var(--edge);padding:18px 0}
-@media(max-width:650px){.grid{grid-template-columns:1fr;gap:16px}.panel{padding:15px}table{font-size:12px}th,td{padding:9px 3px}.controls>div{flex-basis:140px}.controls>div:nth-child(2){flex-basis:100%}}
+::selection {color:var(--ds-selection-text);background:var(--ds-selection-bg)}
+body {
+  margin:0; background:var(--ds-bg); color:var(--ds-text);
+  font:var(--ds-weight-normal) var(--ds-text-base)/var(--ds-leading-body) var(--ds-font-sans);
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+main {max-width:var(--ds-sheet-width);margin:auto;border-inline:var(--rule)}
+header,footer,.line,.brand,.theme,.legend,.legend span {display:flex;align-items:center;gap:var(--ds-space-3);flex-wrap:wrap}
+header,footer,.line {justify-content:space-between}
+header,footer {min-height:3.5rem;padding:var(--ds-space-2) var(--ds-gutter)}
+header,.hero,.controls,.panel {border-bottom:var(--rule)}
+footer {border-top:var(--rule);font-size:var(--ds-text-sm)}
+.brand {font-size:var(--ds-text-h3);letter-spacing:-.02em;color:var(--ds-heading)}
+.brand svg {color:var(--ds-accent)}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {font-weight:var(--ds-weight-normal);color:var(--ds-heading);text-wrap:balance}
+h1 {font-size:var(--ds-text-h1);line-height:var(--ds-leading-heading);letter-spacing:var(--ds-tracking-heading);margin-block:var(--ds-space-3) var(--ds-space-4)}
+h2 {font-size:var(--ds-text-h2);letter-spacing:var(--ds-tracking-section);line-height:var(--ds-leading-section)}
+h3 {font-size:var(--ds-text-h3);line-height:1.4;letter-spacing:-.02em}
+p {max-width:var(--ds-prose-width);color:var(--ds-muted)}
+.small {font-size:var(--ds-text-sm);margin-top:var(--ds-space-3)}
+.hero {display:grid;align-items:center;gap:var(--ds-space-6);padding:var(--ds-space-7) var(--ds-gutter)}
+.hero p {max-width:var(--ds-copy-width);font-size:var(--ds-text-prose)}
+.art {display:none;width:100%;height:auto}
+#meta,footer span,.legend {font:var(--caption);color:var(--ds-muted)}
+#meta {color:var(--ds-accent)}
+.controls {display:flex;gap:var(--ds-space-4);flex-wrap:wrap;align-items:end;padding:var(--ds-space-5) var(--ds-gutter)}
+.controls>div {flex:1 1 11rem;min-width:0}
+label {display:block;font-size:var(--ds-text-sm);color:var(--ds-muted)}
+select,button {
+  min-height:var(--app-target);max-width:100%;border-radius:var(--ds-radius);
+  font:var(--ds-weight-medium) var(--ds-text-base)/1.4 var(--ds-font-sans);
+  cursor:pointer;transition:background-color var(--ds-motion-fast) var(--ds-ease);
+}
+select {width:100%;padding:var(--ds-space-2);background:var(--ds-surface);color:var(--ds-heading);border:var(--ds-rule-width) solid var(--app-control-border)}
+.controls select {margin-top:var(--ds-space-1)}
+.theme select {width:auto;font-size:var(--ds-text-sm);background:var(--ds-bg)}
+button {background:var(--ds-action-bg);color:var(--ds-action-text);border:var(--ds-rule-width) solid transparent;padding:var(--ds-space-2) var(--ds-space-5)}
+a {color:var(--ds-accent);text-underline-offset:.2em}
+footer a {display:inline-flex;align-items:center;min-height:var(--app-target)}
+@media (hover:hover) {
+  button:hover {background:var(--app-button-hover)}
+  select:hover,.theme select:hover,tbody tr:hover {background:var(--ds-hover)}
+  a:hover {text-decoration-thickness:2px}
+}
+button:active {background:var(--app-button-pressed)}
+:focus-visible {outline:2px solid var(--ds-accent);outline-offset:3px}
+#insight {display:grid;align-items:center;gap:var(--ds-space-4);background:var(--ds-surface);border-bottom:var(--rule);padding:var(--ds-space-5) var(--ds-gutter)}
+#insight strong {font:var(--ds-text-h2)/1.2 var(--ds-font-mono);letter-spacing:var(--ds-tracking-heading);color:var(--ds-accent)}
+#insight span {display:block;color:var(--ds-muted);font-size:var(--ds-text-sm)}
+.panel,.notes {padding:var(--ds-space-7) var(--ds-gutter)}
+.legend span {gap:var(--ds-space-2)}
+.legend span::before {content:"";width:.65rem;height:.65rem;background:var(--series-cpu)}
+.legend span+span::before,.bar+.bar i {background:var(--series-ane)}
+.grid {display:grid;margin-top:var(--ds-space-5);border-top:var(--rule);border-left:var(--rule)}
+.metric {container-type:inline-size;border-right:var(--rule);border-bottom:var(--rule);padding:var(--app-panel-padding);min-width:0}
+.bar {display:grid;align-items:center;grid-template-columns:auto 1fr 8ch;gap:var(--ds-space-3);margin-top:var(--ds-space-3);text-align:right;font:var(--readout)}
+.bar span {font:var(--caption);color:var(--ds-muted);width:9ch;text-align:left}
+.track {height:var(--ds-space-2);background:var(--ds-hover)}
+.track i {display:block;height:100%;background:var(--series-cpu)}
+.table-scroll {overflow-x:auto;margin-top:var(--ds-space-5);border-block:var(--rule)}
+table {width:100%;border-collapse:collapse;font-size:var(--ds-text-sm);white-space:nowrap}
+th,td {padding:var(--ds-space-3);text-align:right}
+th {font-weight:var(--ds-weight-medium);color:var(--ds-muted)}
+td {font:var(--readout)}
+th:first-child {text-align:left}
+thead {background:var(--ds-surface)}
+tbody tr {border-top:var(--rule)}
+.notes p {margin-top:var(--ds-space-4)}
+/* Sheet breakpoints and user preferences. */
+@container (max-width:15rem) {
+  .bar {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ds-space-1)}
+  .bar span {width:auto}
+  .track {grid-row:2;grid-column:1/-1}
+}
+@media(max-width:30rem){.controls>*,.controls>div {flex-basis:100%}}
+@media(min-width:40rem){
+  :root {--ds-gutter:var(--ds-space-6)}
+  #insight {grid-template-columns:auto 1fr;gap:var(--ds-space-6)}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:56rem){
+  .hero {grid-template-columns:1.4fr 1fr;padding-block:var(--ds-space-8)}
+  .art {display:block}
+}
+@media(min-width:74rem){
+  main {width:calc(100% - var(--ds-space-4))}
+  .hero,.panel {position:relative}
+  :is(.hero,.panel)::before,:is(.hero,.panel)::after {
+    content:"";position:absolute;top:-4px;left:-4px;pointer-events:none;
+    width:7px;height:7px;background:linear-gradient(var(--ds-crosshair) 0 0) center/1px 100% no-repeat,linear-gradient(var(--ds-crosshair) 0 0) center/100% 1px no-repeat;
+  }
+  :is(.hero,.panel)::after {left:auto;right:-4px}
+}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+@media(forced-colors:active){
+  :focus-visible{outline-color:Highlight}
+  .track i,.bar+.bar i {background:CanvasText;forced-color-adjust:none}
+  .art,.legend{display:none}
+}
+@media print {
+  .theme,button,.art {display:none}
+  main {border:0}
+  .metric,tr,#insight {break-inside:avoid}
+  .table-scroll {overflow:visible}
+  .track i {print-color-adjust:exact}
+}
 </style>
 <main>
-<header><div class="brand"><svg width="33" height="28" viewBox="0 0 33 28" aria-hidden="true"><path d="M2 4l11 20L24 4M12 4l11 20L32 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Veil ANE Lab</div>
-<span class="small" id="meta"></span></header>
-<h1>What happens to the local LLM?</h1>
-<p>Compare two ways to scan for secrets while Qwen2.5 0.5B runs on the GPU.</p>
+<header>
+<div class="brand"><svg width="28" height="24" viewBox="0 0 33 28" aria-hidden="true"><path d="M2 4l11 20L24 4M12 4l11 20L32 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Veil ANE Lab</div>
+<div class="theme"><label for="theme">Theme</label><select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+</header>
+<div class="hero">
+<div><div id="meta"></div>
+<h1>Does scanning slow down a local LLM?</h1>
+<p>Compare Veil’s CPU and Neural Engine scans alongside Qwen2.5 0.5B on the GPU.</p></div>
+<svg class="art" viewBox="0 0 448 210" aria-hidden="true">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1.2" fill="var(--ds-crosshair)"/>
+    </pattern>
+    <path id="wave" d="M-3 95 C80 95 88 18 163 18 S260 162 340 162 S420 82 455 82"/>
+    <g id="band" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" stroke-dasharray=".1 7">
+      <use href="#wave"/><use href="#wave" y="6"/><use href="#wave" y="12"/>
+      <use href="#wave" y="18"/><use href="#wave" y="24"/><use href="#wave" y="30"/>
+    </g>
+  </defs>
+  <rect width="448" height="210" fill="url(#dots)" opacity=".6"/>
+  <use href="#band" transform="translate(0 210) scale(1 -1)" color="var(--ds-muted)" opacity=".7"/>
+  <use href="#band" color="var(--ds-accent)"/>
+</svg>
+</div>
 <div class="controls">
 <div hidden id="studyControl"><label for="study">Study</label><select id="study"></select></div>
 <div><label for="pace">Scanner rate</label><select id="pace"><option value="saturated">Unthrottled</option><option value="paced">10 scans per second</option></select></div>
 <div><label for="work">GPU workload</label><select id="work"><option value="llm-">MLX generating</option><option value="">No MLX</option></select></div>
 <div><label for="round">Results</label><select id="round"></select></div>
-<button type="button" id="download">Download trials ↓</button>
+<button type="button" id="download">Download CSV <span aria-hidden="true">↓</span></button>
 </div>
 <div id="insight" role="status"></div>
 <section class="panel">
@@ -67,13 +212,16 @@ footer{border-top:1px solid var(--edge);padding:18px 0}
 </section>
 <section class="panel">
 <h2 id="comparison"></h2>
-<table><thead><tr><th scope="col">Measurement</th><th scope="col">CPU only</th><th scope="col">CPU + ANE</th><th scope="col" id="control"></th></tr></thead><tbody id="details"></tbody></table>
+<div class="table-scroll" tabindex="0" role="region" aria-labelledby="comparison">
+<table aria-labelledby="comparison"><thead><tr><th scope="col">Measurement</th><th scope="col">CPU only</th><th scope="col">CPU + ANE</th><th scope="col" id="control"></th></tr></thead><tbody id="details"></tbody></table></div>
 <p class="small" id="explanation"></p>
 </section>
+<section class="notes">
 <h2>Reading the measurements</h2>
 <p id="method"></p>
 <p>ANE Exporter samples estimated system-wide CPU, GPU, ANE and DRAM power. Driver commands are not inference counts. Power differences can reflect other activity on the Mac. Thermal state 0 is nominal and 1 is fair.</p>
 <p class="small">Archived data only. No live inference or telemetry.</p>
+</section>
 <footer><a href="https://huggingface.co/erayack/veil" target="_blank" rel="noopener">Veil model ↗</a>
 <a href="https://github.com/erayack/ane-exporter" target="_blank" rel="noopener">ANE Exporter ↗</a>
 <span>Apple M4 Pro · 24 GiB · macOS 15.7</span></footer>
@@ -81,6 +229,11 @@ footer{border-top:1px solid var(--edge);padding:18px 0}
 <script>
 const studies = @STUDIES@;
 const el = id => document.getElementById(id);
+el('theme').onchange=event=>{
+  const root=document.documentElement;
+  if(event.target.value) root.dataset.theme=event.target.value;
+  else delete root.dataset.theme;
+};
 const active = () => studies[el('study').value];
 const fmt = (x,d=2) => x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct = x => (x>0?'+':'')+fmt(x)+'%';
@@ -98,26 +251,23 @@ function render() {
   const value=(arm,key)=>median(records.filter(r=>r.arm===arm).map(r=>r[key]));
   const both=key=>arms.map(a=>value(a,key));
   el('meta').textContent=(pilot?'Short pilot':'Sustained study')+' · '+rounds+' rounds × '+seconds+' s per condition · '+(power==='ac'?'AC':'Battery');
-  let message;
-  if(paced){
-    const [cpu,ane]=both('p50_us');
-    message='Median scan latency: '+fmt(cpu/1000,3)+' ms on CPU and '+fmt(ane/1000,3)+' ms with the Neural Engine.';
-  }else{
-    const [cpu,ane]=both('docs_s');
-    message='Enabling the Neural Engine changed scan throughput by '+pct(100*(ane/cpu-1))+' ('+fmt(cpu,1)+' to '+fmt(ane,1)+' scans/s).';
-  }
-  if(prefix){
-    const [cpu,ane]=both('delta_tokens_pct');
-    message+=' MLX output vs. MLX alone: '+pct(cpu)+' with CPU scanning, '+pct(ane)+' with CPU + ANE.';
-  }
-  el('insight').textContent=message;
+  const [cpu,ane]=both(paced?'p50_us':'docs_s');
+  const change=pct(100*(ane/cpu-1));
+  const units=paced?' ms':' scans/s';
+  const label=paced?'Median scan latency':'Scan throughput';
+  const display=v=>paced?fmt(v/1000,3):fmt(v,1);
+  const result=label+', CPU only → CPU + ANE: '+display(cpu)+' → '+display(ane)+units+'.';
+  const [first,second]=prefix?both('delta_tokens_pct'):[];
+  const context=prefix?'MLX output vs. MLX alone: '+pct(first)+' with CPU scanning, '+pct(second)+' with CPU + ANE.':
+    'The GPU workload is off. System measurements use the idle baseline.';
+  el('insight').innerHTML='<strong>'+change+'</strong><div>'+result+'<span>'+context+'</span></div>';
   const charts=[['docs_s','Scans / second',1,1],['p50_us','Median scan · ms',1000,3],
                 ['p95_us','p95 scan · ms',1000,3],['p99_us','p99 scan · ms',1000,3]];
   el('bars').innerHTML=charts.map(([key,title,scale,d])=>{
     const vals=both(key);
-    const bars=vals.map((v,i)=>'<div class="bar" aria-label="'+(i?'CPU + ANE':'CPU only')+'">'+
+    const bars=vals.map((v,i)=>'<div class="bar"><span>'+(i?'CPU + ANE':'CPU only')+'</span>'+
       '<div class="track"><i style="width:'+100*v/Math.max(...vals)+'%"></i></div>'+fmt(v/scale,d)+'</div>');
-    return '<div class="metric"><b>'+title+'</b>'+bars.join('')+'</div>';
+    return '<div class="metric"><h3>'+title+'</h3>'+bars.join('')+'</div>';
   }).join('');
   el('comparison').textContent=prefix?'Generation and system measurements':'System measurements';
   el('control').textContent=prefix?'MLX alone':'Idle';

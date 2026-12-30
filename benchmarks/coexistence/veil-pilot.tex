@@ -2,18 +2,23 @@
 % From this directory: pdflatex -halt-on-error veil-pilot.tex (twice).
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,booktabs,tikz,fancyhdr}
-\usepackage[left=22mm,right=22mm,top=24mm,bottom=23mm,nohead,footskip=30pt]{geometry}
+\usepackage{lmodern,microtype,booktabs,tikz,fancyhdr,array}
+\usepackage[left=22mm,right=22mm,top=22mm,bottom=23mm,nohead,footskip=30pt]{geometry}
 \usepackage{hyperref}
-\definecolor{ink}{HTML}{152E42}
-\definecolor{muted}{HTML}{455F73}
-\definecolor{teal}{HTML}{00776C}
-\definecolor{blue}{HTML}{4059AE}
-\definecolor{line}{HTML}{C7D5DF}
-\definecolor{wash}{HTML}{EDF6F5}
+% Technical Sheet: fixed light palette for print.
+\definecolor{ink}{HTML}{17171C}
+\definecolor{bodytext}{HTML}{33333B}
+\definecolor{muted}{HTML}{4B4B55}
+\definecolor{accent}{HTML}{5B3FD6}
+\definecolor{line}{HTML}{CFD0D8}
+\definecolor{wash}{HTML}{F7F7FA}
+\colorlet{seriesA}{muted}
+\colorlet{seriesB}{accent}
+\renewcommand{\familydefault}{\sfdefault}
+\newcolumntype{N}{>{\ttfamily}r}
 \hypersetup{pdftitle={Veil alongside a local LLM: an M4 Pro pilot},
   pdfauthor={erayack},pdfsubject={Core ML and MLX concurrent inference},
-  colorlinks=true,urlcolor=teal,linkcolor=teal,pdfdisplaydoctitle=true}
+  colorlinks=true,urlcolor=accent,linkcolor=accent,pdfdisplaydoctitle=true}
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \pdfsuppressptexinfo=15
@@ -26,25 +31,25 @@
 \linespread{1.04}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.13}
-\newcommand{\heading}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{ink}#1\par}\nopagebreak}
+\newcommand{\heading}[1]{\par\vspace{4pt}{\fontsize{14}{16}\selectfont\color{ink}#1\par}\nopagebreak}
 \newcommand{\note}[1]{{\small\color{muted}#1\par}}
-\newcommand{\lead}[1]{{\sffamily\bfseries\fontsize{24}{27}\selectfont\color{ink}#1\par}}
-\newcommand{\labeltext}[1]{{\sffamily\bfseries\small\color{teal}#1}}
+\newcommand{\lead}[1]{{\fontsize{26}{28}\selectfont\color{ink}#1\par}\vspace{2pt}}
+\newcommand{\labeltext}[1]{{\ttfamily\small\color{accent}#1}}
 \newcommand{\pair}[4]{%
   \node[anchor=east] at (-2.1,#1) {#2};
   \draw[line width=1.4pt,line] (#3,#1) -- (#4,#1);
-  \fill[teal] (#3,#1) circle[radius=3pt];
-  \node[fill=blue,inner sep=2.5pt] at (#4,#1) {};
-  \node[anchor=west,text=teal] at (2.22,#1) {$#3\%$};
-  \node[anchor=west,text=blue] at (3.01,#1) {$#4\%$};}
+  \fill[seriesB] (#3,#1) circle[radius=3pt];
+  \node[fill=seriesA,inner sep=2.5pt] at (#4,#1) {};
+  \node[anchor=east,text=seriesB,font=\ttfamily\small] at (2.95,#1) {#3\%};
+  \node[anchor=east,text=seriesA,font=\ttfamily\small] at (3.78,#1) {#4\%};}
 \newcommand{\bars}[4]{%
   \node[anchor=east] at (0,#1) {#2};
   \fill[#3] (0,#1-.16) rectangle (#4,#1+.16);
-  \node[anchor=west] at (#4,#1) {#4};}
+  \node[anchor=west,font=\ttfamily\small] at (#4,#1) {#4};}
 \begin{document}
-\color{ink}
+\color{bodytext}
 \raggedright
-\lead{Can Veil scan for secrets while\\a local LLM uses the GPU?}
+\lead{Can Veil scan for secrets while a local LLM uses the GPU?}
 \href{https://huggingface.co/erayack}{\sffamily erayack}\quad
 \textcolor{muted}{\sffamily Core ML and MLX on Apple silicon}
 
@@ -70,8 +75,8 @@ shared memory bandwidth and the chip's power budget.
     \draw[line] (\x,.58) -- (\x,4.45);
     \node[text=muted] at (\x,.15) {$\x\%$};}
   \draw[muted,thick] (0,.58) -- (0,4.45);
-  \node[anchor=west,text=teal,font=\sffamily\bfseries\footnotesize] at (2.22,4.9) {R1};
-  \node[anchor=west,text=blue,font=\sffamily\bfseries\footnotesize] at (3.01,4.9) {R2};
+  \node[anchor=east,text=seriesB,font=\ttfamily\footnotesize] at (2.95,4.9) {R1};
+  \node[anchor=east,text=seriesA,font=\ttfamily\footnotesize] at (3.78,4.9) {R2};
   \pair{4}{CPU, 10/s}{-0.59}{-0.43}
   \pair{3}{CPU + ANE, 10/s}{+1.70}{-0.14}
   \pair{2}{CPU, unlimited}{+0.13}{+0.65}
@@ -85,8 +90,8 @@ The unthrottled trials instead asked how many scans one synchronous worker could
 complete alongside MLX. The faster policy did more work in the same time.
 
 {\small\sffamily
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lNNNN@{}}
+\toprule[.45pt]
 Veil policy & Scans/s & R1 tokens/s & R2 tokens/s & TTFT (ms) \\
 \midrule
 MLX alone & --- & 371.2 & 367.9 & 27.11 \\
@@ -116,16 +121,16 @@ increased unthrottled throughput by 31.3\% in round 1 and 32.5\% in round 2.
 \labeltext{FIGURE 2}\quad{\sffamily\small Unthrottled scans per second during MLX generation}
 \par
 \begin{tikzpicture}[x=.0065cm,y=.55cm,font=\sffamily\small]
-  \bars{4}{R1 \quad CPU}{blue}{1232.1}
-  \bars{3}{R1 \quad CPU + ANE}{teal}{1617.8}
-  \bars{1.8}{R2 \quad CPU}{blue}{1243.8}
-  \bars{.8}{R2 \quad CPU + ANE}{teal}{1648.6}
+  \bars{4}{R1 \quad CPU}{seriesA}{1232.1}
+  \bars{3}{R1 \quad CPU + ANE}{seriesB}{1617.8}
+  \bars{1.8}{R2 \quad CPU}{seriesA}{1243.8}
+  \bars{.8}{R2 \quad CPU + ANE}{seriesB}{1648.6}
   \draw[muted] (0,.45) -- (0,4.35);
 \end{tikzpicture}
 
 {\small\sffamily
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lNNNN@{}}
+\toprule[.45pt]
 Concurrent scanner & p50 (ms) & p95 (ms) & p99 (ms) & Power (W)\\
 \midrule
 CPU, paced & 1.172 & 1.336 & 2.154 & 22.69 \\
