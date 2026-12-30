@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veil ANE Lab · Concurrent inference</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e40;--muted:#4d6472;--edge:#d5dfe3;--teal:#02766c;--blue:#4258ab;--soft:#eef3f4}
+body{margin:0;color:var(--ink);background:#fafbf9;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:28px clamp(16px,4vw,52px)}
+header,.line,footer,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid var(--edge);padding-bottom:18px}
+.brand{font-weight:750;letter-spacing:-.3px;font-size:19px;display:flex;gap:10px;align-items:center}
+svg{color:var(--teal)}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:32px 0 12px}
+h2{font-size:20px;letter-spacing:-.02em;margin:0}
+p{margin:7px 0;color:var(--muted)}
+.small,footer,.legend{font-size:13px;color:var(--muted)}
+.eyebrow,label{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+select,button{font:inherit;color:var(--ink);border:1px solid #acbec6;border-radius:7px;background:white;padding:9px 12px;cursor:pointer}
+select{font-size:15px;width:100%;margin-top:5px}
+button{font-size:14px}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.controls{margin:24px 0 20px;align-items:end}
+.controls>div{flex:1 1 145px}
+.controls>div:nth-child(2){flex-grow:1.5}
+[hidden]{display:none!important}
+#insight{padding:17px 20px;border-left:4px solid var(--teal);background:#e7f3ee;font-size:17px;line-height:1.5}
+.panel{margin:24px 0;padding:22px;border:1px solid var(--edge);border-radius:12px;background:white}
+.legend{display:flex;gap:16px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--blue)}
+.legend span+span:before{background:var(--teal)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 34px;margin:22px 0}
+.metric b{font-size:14px}
+.bar{display:grid;grid-template-columns:1fr 80px;align-items:center;margin-top:4px;font-size:14px;text-align:right;font-weight:600}
+.track{background:var(--soft);height:12px;border-radius:2px}
+.track i{display:block;background:var(--blue);height:100%;border-radius:2px}
+.bar+.bar i{background:var(--teal)}
+table{font-size:14px;border-collapse:collapse;width:100%;margin:10px 0}
+td,th{padding:10px 5px;text-align:right;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{color:var(--muted);font-weight:500}
+td:nth-child(2){color:var(--blue)}
+td:nth-child(3){color:var(--teal)}
+a{color:var(--teal);font-weight:600;text-underline-offset:3px}
+footer{border-top:1px solid var(--edge);padding:18px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr;gap:16px}.panel{padding:15px}table{font-size:12px}th,td{padding:9px 3px}.controls>div{flex-basis:140px}.controls>div:nth-child(2){flex-basis:100%}}
+</style>
+<main>
+<header><div class="brand"><svg width="33" height="28" viewBox="0 0 33 28" aria-hidden="true"><path d="M2 4l11 20L24 4M12 4l11 20L32 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>Veil ANE Lab</div>
+<span class="small" id="meta"></span></header>
+<h1>What happens to the local LLM?</h1>
+<p>Compare two ways to scan for secrets while Qwen2.5 0.5B runs on the GPU.</p>
+<div class="controls">
+<div hidden id="studyControl"><label for="study">Study</label><select id="study"></select></div>
+<div><label for="pace">Scanner rate</label><select id="pace"><option value="saturated">Unthrottled</option><option value="paced">10 scans per second</option></select></div>
+<div><label for="work">GPU workload</label><select id="work"><option value="llm-">MLX generating</option><option value="">No MLX</option></select></div>
+<div><label for="round">Results</label><select id="round"></select></div>
+<button type="button" id="download">Download trials ↓</button>
+</div>
+<div id="insight" role="status"></div>
+<section class="panel">
+<div class="line"><h2>Scanner comparison</h2><div class="legend"><span>CPU only</span><span>CPU + ANE</span></div></div>
+<div id="bars" class="grid"></div>
+<p class="small">Each pair starts at zero and uses its own scale. Lower latency is better. CPU + ANE allows Core ML to use both devices; neither policy uses the GPU.</p>
+</section>
+<section class="panel">
+<h2 id="comparison"></h2>
+<table><thead><tr><th scope="col">Measurement</th><th scope="col">CPU only</th><th scope="col">CPU + ANE</th><th scope="col" id="control"></th></tr></thead><tbody id="details"></tbody></table>
+<p class="small" id="explanation"></p>
+</section>
+<h2>Reading the measurements</h2>
+<p id="method"></p>
+<p>ANE Exporter samples estimated system-wide CPU, GPU, ANE and DRAM power. Driver commands are not inference counts. Power differences can reflect other activity on the Mac. Thermal state 0 is nominal and 1 is fair.</p>
+<p class="small">Archived data only. No live inference or telemetry.</p>
+<footer><a href="https://huggingface.co/erayack/veil" target="_blank" rel="noopener">Veil model ↗</a>
+<a href="https://github.com/erayack/ane-exporter" target="_blank" rel="noopener">ANE Exporter ↗</a>
+<span>Apple M4 Pro · 24 GiB · macOS 15.7</span></footer>
+</main>
+<script>
+const studies = @STUDIES@;
+const el = id => document.getElementById(id);
+const active = () => studies[el('study').value];
+const fmt = (x,d=2) => x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = x => (x>0?'+':'')+fmt(x)+'%';
+function median(values) {
+  const a = [...values].sort((x,y)=>x-y), n=a.length;
+  return Number(((a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2).toFixed(9));
+}
+function render() {
+  const {seconds,rounds,power,rows}=active();
+  const round=Number(el('round').value), prefix=el('work').value;
+  const paced=el('pace').value==='paced', pilot=el('study').value==='pilot';
+  const records=rows.filter(r=>!round||r.block===round);
+  const arms=['cpu','ane'].map(k=>prefix+k+'-'+el('pace').value);
+  const base=prefix?'llm':'idle';
+  const value=(arm,key)=>median(records.filter(r=>r.arm===arm).map(r=>r[key]));
+  const both=key=>arms.map(a=>value(a,key));
+  el('meta').textContent=(pilot?'Short pilot':'Sustained study')+' · '+rounds+' rounds × '+seconds+' s per condition · '+(power==='ac'?'AC':'Battery');
+  let message;
+  if(paced){
+    const [cpu,ane]=both('p50_us');
+    message='Median scan latency: '+fmt(cpu/1000,3)+' ms on CPU and '+fmt(ane/1000,3)+' ms with the Neural Engine.';
+  }else{
+    const [cpu,ane]=both('docs_s');
+    message='Enabling the Neural Engine changed scan throughput by '+pct(100*(ane/cpu-1))+' ('+fmt(cpu,1)+' to '+fmt(ane,1)+' scans/s).';
+  }
+  if(prefix){
+    const [cpu,ane]=both('delta_tokens_pct');
+    message+=' MLX output vs. MLX alone: '+pct(cpu)+' with CPU scanning, '+pct(ane)+' with CPU + ANE.';
+  }
+  el('insight').textContent=message;
+  const charts=[['docs_s','Scans / second',1,1],['p50_us','Median scan · ms',1000,3],
+                ['p95_us','p95 scan · ms',1000,3],['p99_us','p99 scan · ms',1000,3]];
+  el('bars').innerHTML=charts.map(([key,title,scale,d])=>{
+    const vals=both(key);
+    const bars=vals.map((v,i)=>'<div class="bar" aria-label="'+(i?'CPU + ANE':'CPU only')+'">'+
+      '<div class="track"><i style="width:'+100*v/Math.max(...vals)+'%"></i></div>'+fmt(v/scale,d)+'</div>');
+    return '<div class="metric"><b>'+title+'</b>'+bars.join('')+'</div>';
+  }).join('');
+  el('comparison').textContent=prefix?'Generation and system measurements':'System measurements';
+  el('control').textContent=prefix?'MLX alone':'Idle';
+  const metrics=[
+    ...prefix?[['tokens_s','Tokens/s',1],['delta_tokens_pct','Change vs. solo',2],
+               ['ttft_ms','First token (ms)',2],['decode_tokens_s','Decode tokens/s',1]]:[],
+    ['combined_w','Combined (W)',2],['cpu_w','CPU (W)',2],['gpu_w','GPU (W)',2],
+    ['ane_w','ANE (W)',3],['dram_w','DRAM (W)',2],['commands_s','ANE commands/s',1],
+    ['peak_used_gib','Peak used (GiB)',2],['peak_thermal','Peak thermal state',0],
+    ['sampled_pct','Time sampled (%)',1]];
+  el('details').innerHTML=metrics.map(([key,label,d])=>'<tr><th scope="row">'+label+'</th>'+
+    [...arms,base].map(a=>'<td>'+(key==='delta_tokens_pct'?(a===base?'—':pct(value(a,key))):fmt(value(a,key),d))+'</td>').join('')+'</tr>').join('');
+  el('explanation').textContent=(round?'One trial per condition. ':'Median of the trial statistics, not pooled scans. ')+
+    (prefix?'Output rate includes prefill. Percentage changes use each round’s own MLX-only baseline.':'Idle means neither Veil nor MLX is active.');
+  el('method').textContent='One repeated 497-byte synthetic document. MLX uses a fixed 128-token input and generates 128 tokens per request. '+
+    (pilot?'Two short trials cannot establish thermal stability, energy savings or zero interference.':'These conditions describe one Mac and one LLM, not other workloads.');
+}
+function chooseStudy(){
+  el('round').replaceChildren(new Option('Median of rounds','0'));
+  for(let i=1;i<=active().rounds;i++) el('round').add(new Option('Round '+i,i));
+  render();
+}
+for(const name of Object.keys(studies))el('study').add(new Option(name==='pilot'?'Pilot':'Sustained',name));
+el('studyControl').hidden=Object.keys(studies).length===1;
+el('study').onchange=chooseStudy;
+for(const id of ['round','pace','work']) el(id).onchange=render;
+el('download').onclick=()=>{
+  const rows=active().rows, keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+  const csv=[keys.join(','),...rows.map(r=>keys.map(k=>r[k]??'').join(','))].join('\n')+'\n';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=el('study').value+'-trials.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+chooseStudy();
+</script>
+</html>

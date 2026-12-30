@@ -13,6 +13,8 @@ python benchmarks/coexistence/report.py benchmarks/coexistence/pilot .build/anal
 
 The command prints medians across trials and writes `trials.csv` and `grafana.json`. For the dashboard, use Grafana with its bundled TestData data source provisioned as [`ane-archive`](https://github.com/erayack/ane-exporter/blob/238adbaad3158ba5a8afe61cb99878b7441ce0e1/monitoring/provisioning/datasources/archive.yml). Import the generated JSON. Its CSV panels contain measured trial summaries, not simulated data. No live exporter or Prometheus server is required to view the results.
 
+To preview the interactive Space and generate Hub-ready measurement tables without running the models, follow the [publication kit instructions](publication/README.md).
+
 ## Rebuild the PDF
 
 The [two-page PDF](veil-pilot.pdf) is a fixed write-up of the archived pilot, not a template for new results. The [LaTeX source](veil-pilot.tex) includes vector charts and the plotted values from `pilot/trials.csv`. From the Veil root, run twice with pdfLaTeX (tested with BasicTeX 2025):

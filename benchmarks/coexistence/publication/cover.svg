@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Veil alongside a local LLM: an Apple M4 Pro pilot</title>
+<defs>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#7893b8" opacity=".36"/></pattern>
+  <pattern id="pins" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 0v12" stroke="#85a0b2" stroke-width="4"/></pattern>
+  <g id="chip">
+    <rect x="-127" y="-94" width="254" height="188" rx="10" fill="url(#pins)"/>
+    <rect x="-137" y="-84" width="274" height="168" rx="10" stroke="currentColor" stroke-width="2" fill="#102c41"/>
+    <rect x="-124" y="-71" width="248" height="142" rx="6" stroke="currentColor" opacity=".45" fill="none"/>
+    <circle cx="-108" cy="-55" r="3" fill="currentColor"/>
+  </g>
+</defs>
+<rect width="1200" height="630" fill="#0c1e30"/>
+<rect x="620" width="580" height="630" fill="url(#grid)"/>
+<g font-family="Helvetica Neue, Arial, sans-serif" fill="#f5fafc">
+  <g transform="translate(74 86)">
+    <path d="M0 0l14 25L28 0M12 0l14 25L40 0" stroke="#68e0c1" stroke-width="4" fill="none"/>
+    <text x="60" y="21" font-weight="600" font-size="24">Veil  /  ANE Exporter</text>
+  </g>
+  <g font-size="66" font-weight="700" letter-spacing="-2">
+    <text x="72" y="237">Scanning for secrets</text>
+    <text x="72" y="318">alongside a</text>
+    <text x="72" y="399" fill="#68e0c1">local LLM</text>
+  </g>
+  <text x="76" y="532" fill="#b4c8d6" font-size="25">Apple M4 Pro  ·  Concurrent inference pilot</text>
+  <g stroke-width="2" fill="none">
+    <path d="M675 292h57l40-40h40M675 310h67l40-40h30" stroke="#68e0c1"/>
+    <path d="M675 351h58l42 42h37M675 369h48l42 42h47" stroke="#a6b6ff"/>
+  </g>
+  <g text-anchor="middle">
+    <g transform="translate(947 198)" color="#68e0c1">
+      <use href="#chip"/><text font-size="34" font-weight="700" y="0" fill="currentColor">CPU + ANE</text>
+      <text y="37" font-size="22">Veil · Core ML</text>
+    </g>
+    <g transform="translate(947 440)" color="#a6b6ff">
+      <use href="#chip"/><text font-size="36" font-weight="700" y="0" fill="currentColor">GPU</text>
+      <text y="37" font-size="22">Qwen · MLX</text>
+    </g>
+  </g>
+</g>
+</svg>
