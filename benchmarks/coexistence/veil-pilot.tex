@@ -18,7 +18,7 @@
 \newcolumntype{N}{>{\ttfamily}r}
 \hypersetup{pdftitle={Veil alongside a local LLM: an M4 Pro pilot},
   pdfauthor={erayack},pdfsubject={Core ML and MLX concurrent inference},
-  pdfdisplaydoctitle=true}
+  colorlinks=true,urlcolor=accent,linkcolor=accent,pdfdisplaydoctitle=true}
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \pdfsuppressptexinfo=15
@@ -174,12 +174,13 @@ on AC power. Larger models and longer documents require separate measurements.
 
 \heading{Resources}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-Veil source &
-Veil weights &
-Study protocol \\
-ANE Exporter &
-Qwen checkpoint &
-Trial data (CSV)
-\end{tabular*}
+\href{https://github.com/erayack/veil}{Veil source} &
+\href{https://huggingface.co/erayack/veil}{Veil weights} &
+\href{https://developer.apple.com/documentation/coreml}{Core ML documentation} \\
+\href{https://github.com/erayack/ane-exporter}{ANE Exporter} &
+\href{https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit}{Qwen checkpoint} &
+\href{https://ml-explore.github.io/mlx/build/html/index.html}{MLX documentation}
+\end{tabular*}\par
+\note{Study protocol: \texttt{PROTOCOL.md}\qquad Trial data: \texttt{pilot/trials.csv}}
 
 \end{document}
