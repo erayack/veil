@@ -47,6 +47,12 @@ Veil reads bytes directly, without a tokenizer. A small convolutional network sc
 
 The model has **1.18 million parameters** and about **2.36 MB of FP16 weights**. On an M4 Pro, a warm scan of a complete Gold document took **0.46 ms median** and **0.90 ms p95**, including encoding and decoding.
 
+### Running alongside a local LLM
+
+In a short M4 Pro pilot with MLX generating on the GPU, enabling the Neural Engine increased Veil’s unthrottled scan rate from **1,238 to 1,633 scans/s**. MLX generated 0.7–1.2% fewer tokens/s than it did alone. At 10 scans/s the difference changed sign between rounds. Two 10-second trials per condition on battery cannot establish sustained performance or energy savings.
+
+[Read the study](benchmarks/coexistence/publication/article.md) · [Interactive dashboard](https://huggingface.co/spaces/erayack/veil-ane-lab) · [PDF](benchmarks/coexistence/veil-pilot.pdf) · [Dataset](https://huggingface.co/datasets/erayack/veil-ane-benchmarks)
+
 ## Evaluation
 
 | Suite | Documents | Exact span F1 | Secrets fully covered | Clean documents flagged |
@@ -74,9 +80,10 @@ See the [model card](MODEL_CARD.md) for training details, dataset attribution, b
 | [`veil/`](veil/) | Scanner, network, training, [data preparation](veil/data/) and [evaluation](veil/evaluation/) |
 | [`examples/`](examples/) | Runnable examples with fictional credentials |
 | [`scripts/`](scripts/) | Dataset downloads, optional baselines and Core ML placement checks |
+| [`benchmarks/coexistence/`](benchmarks/coexistence/) | Concurrent Veil and MLX pilot, protocol, measurements and reporting tools |
 | [`tests/`](tests/) | Regression tests for detection, training and evaluation |
 
-Generated models, datasets and reports stay in `.build/` and out of Git.
+Local builds and downloaded datasets stay in `.build/`. The pilot measurements and report are archived in `benchmarks/coexistence/`.
 
 ## License
 

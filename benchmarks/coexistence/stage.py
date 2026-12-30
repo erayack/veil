@@ -80,7 +80,10 @@ def stage(out, sustained=None):
         splits = "\n".join(f"  - split: {s}\n    path: {s}-{config}.csv" for s in inputs)
         card = card.replace(f"@{config.upper()}@", splits)
     (dataset / "README.md").write_text(card.replace("@STUDIES@", "\n".join(descriptions)))
-    shutil.copyfile(SOURCE / "space.md", space / "README.md")
+    shutil.copyfile(SOURCE / "cover.png", space / "cover.png")
+    (space / "README.md").write_text(
+        (SOURCE / "space.md").read_text().rstrip() + "\n\n" + (SOURCE / "article.md").read_text()
+    )
     html = (SOURCE / "index.html").read_text()
     payload = json.dumps(studies, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     (space / "index.html").write_text(html.replace("@STUDIES@", payload))

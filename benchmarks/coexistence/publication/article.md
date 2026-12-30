@@ -1,5 +1,7 @@
 # Can the Neural Engine scan for secrets while my GPU runs a local LLM?
 
+![Veil and ANE Exporter: concurrent inference pilot on Apple M4 Pro](cover.png)
+
 I wanted to catch an API key in a prompt before I hit send. My local LLM was already using the GPU. Could I run a second model often enough to check text as I typed, without slowing down generation?
 
 I built [Veil](https://huggingface.co/erayack/veil), a secret detector with 2.36 MB of FP16 weights, and trained it from scratch. It reads UTF-8 bytes directly, so it doesn't need a tokenizer. Core ML can run it on the CPU and Apple Neural Engine, keeping the GPU out of the scanner's compute policy.

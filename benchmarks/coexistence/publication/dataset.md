@@ -27,7 +27,7 @@ configs:
 
 Hardware measurements of [Veil](https://huggingface.co/erayack/veil) scanning locally while [Qwen2.5-0.5B-Instruct 4-bit](https://huggingface.co/mlx-community/Qwen2.5-0.5B-Instruct-4bit) generates on the GPU. These measurements are for performance analysis, **not training examples or detection accuracy scores**.
 
-[Interactive viewer](https://huggingface.co/spaces/erayack/veil-ane-lab) · [Protocol](https://github.com/erayack/veil/blob/main/benchmarks/coexistence/PROTOCOL.md) · [ANE Exporter](https://github.com/erayack/ane-exporter)
+[Interactive viewer](https://huggingface.co/spaces/erayack/veil-ane-lab) · [Pilot PDF](https://huggingface.co/datasets/erayack/veil-ane-benchmarks/resolve/main/veil-pilot.pdf) · [LaTeX source](https://huggingface.co/datasets/erayack/veil-ane-benchmarks/blob/main/veil-pilot.tex) · [Protocol](https://github.com/erayack/veil/blob/main/benchmarks/coexistence/PROTOCOL.md) · [ANE Exporter](https://github.com/erayack/ane-exporter)
 
 ## Studies
 
